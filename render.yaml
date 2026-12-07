@@ -1,0 +1,40 @@
+# Price It — Render blueprint.
+# In the Render dashboard: New > Blueprint, and pick this repo.
+# Render reads this file and creates the web service + disk for you.
+# Secrets (sync: false) are NOT in this file — Render asks you for
+# them in the dashboard, and they stay in Render, never in GitHub.
+
+services:
+  - type: web
+    name: price-it
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # "starter" is the smallest paid instance (about $7/month at the
+    # time of writing — check render.com/pricing before paying).
+    # A paid instance is REQUIRED, not optional: free web services
+    # cannot have a persistent disk, so the database would be wiped.
+    plan: starter
+    healthCheckPath: /login
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      # Render sets PORT itself — do not set it here.
+      - key: PRICE_IT_DB
+        value: /var/data/price-it.db
+      - key: SECRET_KEY
+        sync: false
+      # Leave these blank for now — Stripe and AI are turned on later.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_PRICE_ID
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+    disks:
+      - name: price-it-data
+        mountPath: /var/data
+        sizeGB: 1
