@@ -184,8 +184,8 @@ def draft_job_from_photo(image_bytes):
         "please type the notes instead.")
 
 
-def draft_friday(jobs):
-    """Friday paperwork draft: invoices to send, chases, money owed.
+def draft_paperwork(jobs):
+    """Paperwork draft: invoices to send, chases, money owed.
 
     Rule-based from the user's own jobs (no AI needed for the numbers);
     if an AI key is set, the provider is asked only to word the chase
