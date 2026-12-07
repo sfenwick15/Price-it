@@ -77,7 +77,7 @@ Render is the hosting — the computer that runs Price It day and night and give
 
 1. Render gives you a web address, something like `https://price-it-xxxx.onrender.com`. Tap it. You should see the Price It log-in page.
 2. Tap **Sign up** and create your own account with your email and a password (8+ characters). This is your real account — do not use the demo login from the README, that is only for testing on a computer.
-3. Check the 4 tabs work: **Jobs** (add a job, move it along), **Customers**, **Money**, **Friday**. Try the quote builder — the worked example should come to **£2,785.37 ex VAT / £3,342.45 inc VAT**.
+3. Check the 4 tabs work: **Jobs** (add a job, move it along), **Customers**, **Money**, **Paperwork**. Try the quote builder — the worked example should come to **£2,785.37 ex VAT / £3,342.45 inc VAT**.
 4. **On your iPhone, add it to your home screen** so it feels like an app:
    - Open the Render link in **Safari** (not inside another app).
    - Tap the **Share** button (the square with an arrow pointing up).
