@@ -1,6 +1,6 @@
 # Price It — Docker image
-# Python 3.11, standard library only, so the image stays small.
-FROM python:3.11-slim
+# Python 3.12, standard library only, so the image stays small.
+FROM python:3.12-slim
 
 WORKDIR /app
 
