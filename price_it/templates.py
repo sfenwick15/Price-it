@@ -79,13 +79,16 @@ def flash(message):
 def job_card(job, csrf):
     overdue = is_overdue(job)
     flag = ' <span class="red">Overdue</span>' if overdue else ""
+    notes_html = ""
+    if job['notes']:
+        notes_html = '<p class="muted">' + esc(job['notes']) + '</p>'
     return (f"<div class=\"card\"><h3>{esc(job['description'] or 'Job')}</h3>"
             f"<p><strong>{esc(job['customer_name'])}</strong> · "
             f"{esc(job['address'])}</p>"
             f"<p>{gbp(job['price'])} · <span class=\"pill\">{esc(job['status'])}</span>{flag}</p>"
             f"<p class=\"muted\">Due: {esc(job['due_date'] or 'not set')} · "
             f"Phone: {esc(job['phone'])}</p>"
-            f"{('<p class=\"muted\">' + esc(job['notes']) + '</p>') if job['notes'] else ''}"
+            f"{notes_html}"
             f"<form method=\"post\" action=\"/jobs/{job['id']}/move\">"
             f"<input type=\"hidden\" name=\"csrf\" value=\"{csrf}\">"
             f"<button type=\"submit\">Move to {esc(job['_next'])}</button></form>"
