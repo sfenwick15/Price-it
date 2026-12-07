@@ -351,9 +351,20 @@ class Handler(BaseHTTPRequestHandler):
         jobs = user_jobs(conn, user["id"])
         if status_filter in STATUSES:
             jobs = [j for j in jobs if j["status"] == status_filter]
-        chips = "".join(
-            f'<a href="/jobs?status={s}" class="pill">{s}</a> '
-            for s in STATUSES)
+        elif status_filter == "Overdue":
+            jobs = [j for j in jobs if is_overdue(j)]
+        chips = ""
+        for label, value in [("All", "")] + [(s, s) for s in STATUSES] + [("Overdue", "Overdue")]:
+            if value == "" and not status_filter:
+                selected = " selected"
+            elif value == "Overdue" and status_filter == "Overdue":
+                selected = " selected-overdue"
+            elif value and value == status_filter:
+                selected = " selected"
+            else:
+                selected = ""
+            href = "/jobs" if value == "" else "/jobs?status=" + value
+            chips += f'<a href="{href}" class="filter-pill{selected}">{label}</a>'
         cards = "".join(job_card(j, csrf) for j in jobs) or \
             "<p>No jobs yet. Add your first one — it takes under 30 seconds.</p>"
         ai_note = ("<p class=\"muted\">AI: " +
@@ -362,17 +373,18 @@ class Handler(BaseHTTPRequestHandler):
                     "off — no AI key is set, so drafts use the rule-based fallback. "
                     "See README to turn AI on.") + "</p>")
         body = (flash(self.msg()) +
-                "<div class=\"card\"><h2>Jobs</h2><p>" + chips + "</p>"
-                "<p><a class=\"btn\" href=\"/jobs/new\">+ Add a job</a> "
-                "<a class=\"btn btn-secondary\" href=\"/quote\">Quote builder</a></p></div>"
-                "<div class=\"card draft\"><h3>Talk it in — AI draft</h3>"
-                "<p class=\"muted\">Say it or type it, like a voice note. "
+                "<div class=\"card\"><h2>Jobs</h2>"
+                "<div class=\"filter-row\">" + chips + "</div>"
+                "<a class=\"btn\" href=\"/jobs/new\">+ Add a job</a>"
+                "<a class=\"btn btn-secondary\" href=\"/quote\">Quote builder</a></div>"
+                "<div class=\"card draft\"><h3>Let Muse do the paperwork</h3>"
+                "<p class=\"muted\">Talk it in — AI draft. Say it or type it, like a voice note. "
                 "The AI drafts the job; you check it before saving. "
                 "Nothing is sent to a customer.</p>"
                 "<form method=\"post\" action=\"/ai/draft\">"
                 f"<input type=\"hidden\" name=\"csrf\" value=\"{csrf}\">"
                 "<textarea name=\"text\" rows=\"3\" placeholder=\"e.g. Smiths, bathroom, quoted £2,800, start Monday\"></textarea>"
-                "<button type=\"button\" id=\"mic\" class=\"btn-secondary\">🎤 Use my voice</button> "
+                "<button type=\"button\" id=\"mic\" class=\"btn-secondary\">Use my voice</button> "
                 "<button type=\"submit\">Draft this job</button></form>"
                 "<form method=\"post\" action=\"/ai/photo\" enctype=\"multipart/form-data\">"
                 f"<input type=\"hidden\" name=\"csrf\" value=\"{csrf}\">"
@@ -650,13 +662,20 @@ class Handler(BaseHTTPRequestHandler):
         overdue_list = "".join(
             f"<li>{esc(j['customer_name'])} — {esc(j['description'])} — {gbp(j['price'])} (due {esc(j['due_date'])})</li>"
             for j in jobs if is_overdue(j)) or "<li>Nothing overdue.</li>"
-        body = (flash(self.msg()) + "<div class=\"card\"><h2>Money</h2><table>"
-                f"<tr><td>Total quoted</td><td><strong>{gbp(totals['quoted'])}</strong></td></tr>"
-                f"<tr><td>Paid</td><td><strong class=\"green\">{gbp(totals['paid'])}</strong></td></tr>"
-                f"<tr><td>Owed</td><td><strong>{gbp(totals['owed'])}</strong></td></tr>"
-                f"<tr><td>Overdue</td><td><strong class=\"red\">{gbp(totals['overdue'])}</strong></td></tr>"
-                f"<tr><td>Paid this month</td><td><strong>{gbp(totals['this_month_paid'])}</strong></td></tr>"
-                "</table></div>"
+        overdue_class = " red" if totals["overdue"] > 0 else ""
+        body = (flash(self.msg()) + "<h2>Money</h2>"
+                "<div class=\"stat-grid\">"
+                "<div class=\"stat-card\"><p class=\"stat-label\">Total quoted</p>"
+                f"<p class=\"stat-value\">{gbp(totals['quoted'])}</p></div>"
+                "<div class=\"stat-card\"><p class=\"stat-label\">Paid</p>"
+                f"<p class=\"stat-value green\">{gbp(totals['paid'])}</p></div>"
+                "<div class=\"stat-card\"><p class=\"stat-label\">Owed</p>"
+                f"<p class=\"stat-value\">{gbp(totals['owed'])}</p></div>"
+                "<div class=\"stat-card\"><p class=\"stat-label\">Overdue</p>"
+                f"<p class=\"stat-value{overdue_class}\">{gbp(totals['overdue'])}</p></div>"
+                "<div class=\"stat-card\"><p class=\"stat-label\">Paid this month</p>"
+                f"<p class=\"stat-value\">{gbp(totals['this_month_paid'])}</p></div>"
+                "</div>"
                 "<div class=\"card\"><h3>Ask Price It</h3>"
                 "<p class=\"muted\">The built-in AI answers from your own jobs.</p>"
                 "<form method=\"get\" action=\"/money\">"
