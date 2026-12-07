@@ -4,7 +4,7 @@ Stack: Python 3.11+ standard library ONLY. No external dependencies.
 SQLite for storage, PBKDF2 passwords, signed session cookies.
 Run it with:  python3 app.py
 
-Locked scope: 4 tabs only — Jobs, Customers, Money, Friday — plus the
+Locked scope: 4 tabs only — Jobs, Customers, Money, Paperwork — plus the
 quote builder inside Jobs. AI lives inside those tabs, never as a
 fifth tab. Deliberately out of v1: invoicing, bank connections,
 diary/calendar, materials ordering, team accounts, tax returns,
@@ -224,7 +224,8 @@ class Handler(BaseHTTPRequestHandler):
                 ("GET", "/customers/new"): lambda: self.view_customer_new(conn, user),
                 ("POST", "/customers/new"): lambda: self.do_customer_new(conn, user),
                 ("GET", "/money"): lambda: self.view_money(conn, user),
-                ("GET", "/friday"): lambda: self.view_friday(conn, user),
+                ("GET", "/paperwork"): lambda: self.view_paperwork(conn, user),
+                ("GET", "/friday"): lambda: self.redirect("/paperwork"),
                 ("GET", "/account"): lambda: self.view_account(conn, user),
                 ("POST", "/account"): lambda: self.do_account(conn, user),
                 ("GET", "/account/export"): lambda: self.do_export(conn, user),
@@ -319,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
         addresses and phone numbers, and your money totals. That data belongs to you.</p>
         <ul><li>We never sell your data, and we never show it to another user.
         Each account only ever sees its own jobs and customers.</li>
-        <li>If you use the built-in AI (voice notes, pad photos, Friday drafts),
+        <li>If you use the built-in AI (voice notes, pad photos, paperwork drafts),
         the text or photo is sent to our AI provider to be read, and is not kept
         by them for training. Pad photos are never stored by Price It.</li>
         <li>Payments are handled by Stripe. Price It never sees or stores your
@@ -684,12 +685,12 @@ class Handler(BaseHTTPRequestHandler):
                 f"<div class=\"card\"><h3>Overdue</h3><ul>{overdue_list}</ul></div>")
         self.send_html(page("Money", user, body, active="Money"))
 
-    # -- Friday tab
-    def view_friday(self, conn, user):
+    # -- Paperwork tab
+    def view_paperwork(self, conn, user):
         if self.need_login(user):
             return
         jobs = user_jobs(conn, user["id"])
-        draft = ai_service.draft_friday(jobs)
+        draft = ai_service.draft_paperwork(jobs)
         source = ("AI-assisted" if draft["source"] == "ai" else "Calculated from your jobs")
         lines = "".join(f"<li>{esc(line)}</li>" for line in draft["summary_lines"])
         invoice_list = "".join(
@@ -702,12 +703,12 @@ class Handler(BaseHTTPRequestHandler):
             f"for the {esc(j['description'])}. Could you let me know when you can pay? "
             f"Thanks.” — check it and send it yourself; Price It never sends messages.</span></li>"
             for j in draft["chases"]) or "<li>No chases overdue.</li>"
-        body = (flash(self.msg()) + "<div class=\"card\"><h2>Friday paperwork</h2>"
+        body = (flash(self.msg()) + "<div class=\"card\"><h2>Paperwork</h2>"
                 f"<p class=\"muted\">{source}. These are drafts for you to approve — "
                 "nothing is sent without you.</p><ul>" + lines + "</ul></div>"
                 f"<div class=\"card\"><h3>Invoices to send</h3><ul>{invoice_list}</ul></div>"
                 f"<div class=\"card\"><h3>Overdue chases</h3><ul>{chase_list}</ul></div>")
-        self.send_html(page("Friday", user, body, active="Friday"))
+        self.send_html(page("Paperwork", user, body, active="Paperwork"))
 
     # -- Account, billing, export, delete
     def view_account(self, conn, user):
