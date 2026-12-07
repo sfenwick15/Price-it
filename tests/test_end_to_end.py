@@ -7,7 +7,7 @@ and drives it over HTTP with two users, checking:
   2. add a job, move it through statuses (one tap at a time);
   3. quote builder with the book's worked example =
      £2,785.37 ex VAT / £3,342.45 inc VAT, deposit £1,002.73;
-  4. Money totals and Friday lists;
+  4. Money totals and Paperwork lists;
   5. AI draft flow with NO key set — labelled rule-based fallback,
      draft is NOT saved automatically;
   6. Stripe checkout with no keys — disabled, with a plain message.
@@ -167,10 +167,10 @@ def main():
         check("quote page shows £3,342.45 inc VAT", "£3,342.45" in html)
         check("quote page shows £1,002.73 deposit", "£1,002.73" in html)
 
-        # --- Friday: Alice's job is not Done, so nothing to invoice yet ---
-        _, html = alice.get("/friday")
-        check("Friday loads", "Friday paperwork" in html)
-        check("Friday shows money owed £3,342.45", "£3,342.45" in html)
+        # --- Paperwork: Alice's job is not Done, so nothing to invoice yet ---
+        _, html = alice.get("/paperwork")
+        check("Paperwork loads", "Paperwork" in html)
+        check("Paperwork shows money owed £3,342.45", "£3,342.45" in html)
 
         # --- AI draft with no key: labelled fallback, not auto-saved ---
         _, html = alice.get("/jobs")
