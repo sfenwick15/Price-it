@@ -5,12 +5,12 @@ tracker. The ebook stays *Price It Right*; the tracker is *Price It*.
 
 - **£5 a month** founding price. **Free for 4 weeks** (trial), then
   £5 a month locked in for founding users.
-- **Only 4 tabs, no feature creep:** Jobs, Customers, Money, Friday,
+- **Only 4 tabs, no feature creep:** Jobs, Customers, Money, Paperwork,
   plus the quote builder inside Jobs. AI lives inside those tabs —
   there is no fifth tab for AI.
 - **AI built into the app**, not a separate Muse per builder. One app,
   one login. Voice notes and pad photos draft jobs, Money answers
-  "what's owed?", Friday drafts the paperwork. **Nothing is sent to a
+  "what's owed?", Paperwork drafts the paperwork. **Nothing is sent to a
   customer without the builder approving it first.**
 
 ## What it does
@@ -20,7 +20,7 @@ tracker. The ebook stays *Price It Right*; the tracker is *Price It*.
 | **Jobs** | To quote / Quoted / Booked / Done / Paid. One tap moves a job on. Add a job in under 30 seconds: customer, address, phone, description, price, date. Talk-it-in AI draft + pad-photo draft (review before saving). |
 | **Customers** | Name, address, phone, notes, last contact, and every job for that customer. |
 | **Money** | Total quoted, paid, owed, overdue (flagged in red), paid this month. "What's owed?" answered from the builder's own jobs. |
-| **Friday** | Invoices to send, overdue chases (with a draft message to check and send yourself), money owed and paid this week. |
+| **Paperwork** | Invoices to send, overdue chases (with a draft message to check and send yourself), money owed and paid this week. |
 | **Quote builder** | Materials + markup, consumables, travel, hours at the builder's floor rate, contingency, profit, VAT, deposit. Default floor rate **£52.63/hour** (£368.42/day, from £52,000 + £18,000 = £70,000 / 190 days). The floor rate already includes overheads — it is never added again. |
 
 The book's worked example is pre-filled in the quote builder so it
@@ -84,7 +84,7 @@ This starts the real server on a throwaway port and database and
 checks, over HTTP: two users signing up, **neither can see the
 other's jobs, customers or money**; adding a job and moving it
 Quoted → Booked; the quote builder with the worked example
-(£2,785.37 / £3,342.45 / £1,002.73); Money totals; Friday; the AI
+(£2,785.37 / £3,342.45 / £1,002.73); Money totals; Paperwork; the AI
 draft flow with no key set (labelled rule-based fallback, draft
 **not** auto-saved); Stripe checkout disabled without keys; data
 export; and logged-out users being sent to log in.
@@ -96,7 +96,7 @@ Manual checks worth doing too:
 2. In the quote builder, change the floor rate to your own rate and
    check the total moves with it.
 3. Move a job to Done with a past due date — it should show as
-   Overdue in Money and appear in Friday's chases.
+   Overdue in Money and appear in Paperwork's chases.
 4. In Jobs, use "Talk it in" (voice, in Chrome) or type a note —
    check the draft before saving it.
 
