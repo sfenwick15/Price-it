@@ -1,0 +1,6 @@
+.env
+price-it.db
+*.db
+__pycache__/
+*.pyc
+.venv/
